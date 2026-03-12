@@ -1,6 +1,7 @@
-import 'widgets/current_tab.dart';
+import 'dart:ui';
 import 'widgets/today_tab.dart';
 import 'widgets/weekly_tab.dart';
+import 'widgets/current_tab.dart';
 import 'package:flutter/material.dart';
 import 'services/weather_service.dart';
 import 'services/location_service.dart';
@@ -62,6 +63,7 @@ class _WeatherAppState extends State<WeatherApp>
         currentIndex = _tabController.index;
       });
     });
+    _getCurrentLocation();
   }
 
   @override
@@ -77,6 +79,8 @@ class _WeatherAppState extends State<WeatherApp>
       backgroundColor: const Color(0xFF3296E3),
       appBar: AppBar(
         backgroundColor: const Color(0xFF2B7FCC),
+        shadowColor: Colors.black54,
+        elevation: 8,
         title: TextField(
           controller: _textController,
           style: const TextStyle(color: Colors.white),
@@ -120,95 +124,125 @@ class _WeatherAppState extends State<WeatherApp>
           ),
         ],
       ),
-      body: Column(
+      body: Stack(
         children: [
-          if (suggestions.isNotEmpty)
-            Container(
-              color: const Color.fromARGB(255, 24, 71, 116),
-              height: 200,
-              child: ListView.builder(
-                itemCount: suggestions.length,
-                itemBuilder: (context, index) {
-                  final city = suggestions[index];
-                  return ListTile(
-                    title: Text(
-                      city['name'],
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                    subtitle: Text(
-                      '${city['admin1'] ?? ''}, ${city['country']}',
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                    onTap: () async {
-                      double lat = city['latitude'];
-                      double lon = city['longitude'];
-
-                      setState(() {
-                        suggestions = [];
-                        _textController.text = city['name'];
-                      });
-
-                      await fetchWeather(lat, lon, city: city['name'], region: city['admin1'], country: city['country']);
-                    },
-                  );
-                },
+          Positioned.fill(
+            child: ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+              child: Image.asset(
+                'assets/images/background.jpeg',
+                fit: BoxFit.cover,
               ),
             ),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                CurrentTab(
-                  weatherData: weatherData,
-                  city: selectedCity,
-                  country: selectedCountry,
-                  searchError: searchError,
+          ),
+          Column(
+            children: [
+              if (suggestions.isNotEmpty)
+                Container(
+                  color: const Color.fromARGB(255, 24, 71, 116),
+                  height: 200,
+                  child: ListView.builder(
+                    itemCount: suggestions.length,
+                    itemBuilder: (context, index) {
+                      final city = suggestions[index];
+                      return ListTile(
+                        title: Text(
+                          city['name'],
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        subtitle: Text(
+                          '${city['admin1'] ?? ''}, ${city['country']}',
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        onTap: () async {
+                          double lat = city['latitude'];
+                          double lon = city['longitude'];
+
+                          setState(() {
+                            suggestions = [];
+                            _textController.text = city['name'];
+                          });
+
+                          await fetchWeather(lat, lon, city: city['name'], region: city['admin1'], country: city['country']);
+                        },
+                      );
+                    },
+                  ),
                 ),
-                TodayTab(
-                  weatherData: weatherData,
-                  city: selectedCity,
-                  country: selectedCountry,
-                  searchError: searchError,
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    CurrentTab(
+                      weatherData: weatherData,
+                      city: selectedCity,
+                      region: selectedRegion,
+                      country: selectedCountry,
+                      searchError: searchError,
+                      locationDenied: locationDenied,
+                    ),
+                    TodayTab(
+                      weatherData: weatherData,
+                      city: selectedCity,
+                      region: selectedRegion,
+                      country: selectedCountry,
+                      searchError: searchError,
+                      locationDenied: locationDenied,
+                    ),
+                    WeeklyTab(
+                      weatherData: weatherData,
+                      city: selectedCity,
+                      region: selectedRegion,
+                      country: selectedCountry,
+                      searchError: searchError,
+                      locationDenied: locationDenied,
+                    ),
+                  ],
                 ),
-                WeeklyTab(
-                  weatherData: weatherData,
-                  city: selectedCity,
-                  country: selectedCountry,
-                  searchError: searchError,
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
-      bottomNavigationBar: NavigationBarTheme(
-        data: NavigationBarThemeData(
-          labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>(
-            (states) {
-              return const TextStyle(color: Colors.white);
-            },
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black54,
+              blurRadius: 12,
+              offset: Offset(0, -4),
+            ),
+          ],
+        ),
+        child: NavigationBarTheme(
+          data: NavigationBarThemeData(
+            labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>(
+              (states) {
+                return const TextStyle(color: Colors.white);
+              },
+            ),
+            iconTheme: WidgetStateProperty.resolveWith<IconThemeData>(
+              (states) {
+                return const IconThemeData(color: Colors.white);
+              },
+            ),
           ),
-          iconTheme: WidgetStateProperty.resolveWith<IconThemeData>(
-            (states) {
-              return const IconThemeData(color: Colors.white);
+          child: NavigationBar(
+            backgroundColor: const Color(0xFF2B7FCC),
+            selectedIndex: currentIndex,
+            onDestinationSelected: (int value) {
+              setState(() {
+                currentIndex = value;
+                _tabController.animateTo(value);
+              });
             },
+            destinations: const [
+              NavigationDestination(icon: Icon(Icons.cloud), label: 'Currently'),
+              NavigationDestination(icon: Icon(Icons.today), label: 'Today'),
+              NavigationDestination(icon: Icon(Icons.calendar_view_week), label: 'Weekly'),
+            ],
           ),
         ),
-        child : NavigationBar(
-          backgroundColor: const Color(0xFF2B7FCC),
-          selectedIndex: currentIndex,
-          onDestinationSelected: (int value) {
-            setState(() {
-              currentIndex = value;
-              _tabController.animateTo(value);
-            });
-          },
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.cloud), label: 'Currently'),
-            NavigationDestination(icon: Icon(Icons.today), label: 'Today'),
-            NavigationDestination(icon: Icon(Icons.calendar_view_week), label: 'Weekly'),
-          ],
-        )
       ),
     );
   }
@@ -255,6 +289,7 @@ class _WeatherAppState extends State<WeatherApp>
       selectedCity = city;
       selectedRegion = region;
       selectedCountry = country;
+      locationDenied = false;
     });
   }
 
@@ -285,6 +320,7 @@ class _WeatherAppState extends State<WeatherApp>
       setState(() {
         searchError = "City not found";
         suggestions = [];
+        locationDenied = false;
       });
       return;
     }
@@ -298,6 +334,7 @@ class _WeatherAppState extends State<WeatherApp>
       searchError = null;
       suggestions = [];
       _textController.text = city['name'];
+      locationDenied = false;
     });
 
     await fetchWeather(lat, lon, city: city['name'], region: city['admin1'], country: city['country'],);

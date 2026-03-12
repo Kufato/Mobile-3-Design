@@ -1,18 +1,23 @@
+import '../utils/text_style.dart';
 import 'package:flutter/material.dart';
 import '../utils/weather_codes_utils.dart';
 
 class CurrentTab extends StatelessWidget {
   final Map<String, dynamic>? weatherData;
   final String? city;
+  final String? region;
   final String? country;
   final String? searchError;
+  final bool? locationDenied;
 
   const CurrentTab({
     super.key,
     required this.weatherData,
     required this.city,
+    required this.region,
     required this.country,
     required this.searchError,
+    required this.locationDenied,
   });
 
   @override
@@ -28,21 +33,35 @@ class CurrentTab extends StatelessWidget {
         ),
       );
     }
-    if (weatherData == null) {
+
+    if (locationDenied == true) {
       return const Center(
         child: Text(
+          'The geolocation service is denied',
+          style: TextStyle(
+            color: Colors.amber,
+            fontSize: 24,
+          ),
+        ),
+      );
+    }
+
+    if (weatherData == null) {
+      return Center(
+        child: Text(
           "Currently",
-          style: TextStyle(color: Colors.white, fontSize: 24),
+          style: outlinedTextStyle.copyWith(fontSize: 24),
         ),
       );
     }
 
     final current = weatherData!['current_weather'];
     final desc = weatherDescription(current['weathercode']);
+    final icon = weatherIcon(current['weathercode']);
 
     return Center(
       child: Column(
-        mainAxisSize: MainAxisSize.min, // important pour éviter de prendre toute la hauteur
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Padding(
@@ -51,35 +70,48 @@ class CurrentTab extends StatelessWidget {
               children: [
                 Text(
                   city ?? '',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: outlinedTextStyle.copyWith(fontSize: 36),
                 ),
-                if (country != null && country!.isNotEmpty)
+                if ((country != null && country!.isNotEmpty) || (region != null && region!.isNotEmpty))
                   Text(
-                    country!,
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 18,
-                    ),
+                    '$region, $country',
+                    style: outlinedTextStyle.copyWith(fontSize: 18),
                   ),
+                Text (
+                  '${current['temperature']}°C',
+                  style: outlinedTextStyle.copyWith(fontSize: 46),
+                ),
                 Text(
                   desc,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 26,
-                  ),
+                  style: outlinedTextStyle.copyWith(fontSize: 18),
                 ),
-                Text(
-                  'Temp: ${current['temperature']}°C  Wind: ${current['windspeed']} km/h',
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 18,
-                  ),
-                )
+                Icon(
+                  icon,
+                  color: Colors.white,
+                    size: 80,
+                    shadows: const [
+                      Shadow(
+                        color: Colors.black54,
+                        blurRadius: 8,
+                        offset: Offset(2, 2),
+                      ),
+                    ],
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.air,
+                      color: Colors.white,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      '${current['windspeed']} km/h',
+                      style: outlinedTextStyle.copyWith(fontSize: 18),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
