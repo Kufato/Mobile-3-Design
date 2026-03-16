@@ -155,7 +155,6 @@ class WeeklyTab extends StatelessWidget {
                   ),
                 ),
                 lineBarsData: [
-                  // Courbe des max 👈
                   LineChartBarData(
                     spots: List.generate(dates.length, (index) {
                       return FlSpot(index.toDouble(), (maxTemps[index] as num).toDouble());
@@ -169,7 +168,6 @@ class WeeklyTab extends StatelessWidget {
                       color: Colors.orange.withOpacity(0.15),
                     ),
                   ),
-                  // Courbe des min 👈
                   LineChartBarData(
                     spots: List.generate(dates.length, (index) {
                       return FlSpot(index.toDouble(), (minTemps[index] as num).toDouble());
@@ -192,62 +190,65 @@ class WeeklyTab extends StatelessWidget {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.only(bottom: 30),
-            child: Listener(
-              onPointerSignal: (event) {
-                if (event is PointerScrollEvent) {
-                  scrollController.animateTo(
-                    scrollController.offset + event.scrollDelta.dy,
-                    duration: const Duration(milliseconds: 100),
-                    curve: Curves.easeOut,
-                  );
-                }
-              },
-              child: ListView.separated(
-                controller: scrollController,
-                scrollDirection: Axis.horizontal,
-                itemCount: dates.length, // 👈
-                separatorBuilder: (context, index) => const VerticalDivider(
-                  color: Colors.white30,
-                  thickness: 1,
-                  indent: 50,
-                  endIndent: 50,
-                ),
-                itemBuilder: (context, index) {
-                  final date = DateTime.parse(dates[index]); // 👈
-                  final icon = weatherIcon(codes[index]); // 👈
-                  return SizedBox(
-                    width: 100,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}', // 👈
-                          style: outlinedTextStyle.copyWith(fontSize: 16),
-                        ),
-                        Icon(
-                          icon,
-                          color: Colors.white,
-                          size: 30,
-                          shadows: const [
-                            Shadow(
-                              color: Colors.black54,
-                              blurRadius: 8,
-                              offset: Offset(2, 2),
-                            ),
-                          ],
-                        ),
-                        Text(
-                          'Max: ${maxTemps[index]}°C', // 👈
-                          style: outlinedTextStyle.copyWith(fontSize: 12, color: Colors.orange),
-                        ),
-                        Text(
-                          'Min: ${minTemps[index]}°C', // 👈
-                          style: outlinedTextStyle.copyWith(fontSize: 12),
-                        ),
-                      ],
-                    ),
-                  );
+            child: Center (
+              child: Listener(
+                onPointerSignal: (event) {
+                  if (event is PointerScrollEvent) {
+                    scrollController.animateTo(
+                      scrollController.offset + event.scrollDelta.dy,
+                      duration: const Duration(milliseconds: 100),
+                      curve: Curves.easeOut,
+                    );
+                  }
                 },
+                child: ListView.separated(
+                  controller: scrollController,
+                  scrollDirection: Axis.horizontal,
+                  shrinkWrap: true,
+                  itemCount: dates.length,
+                  separatorBuilder: (context, index) => const VerticalDivider(
+                    color: Colors.white30,
+                    thickness: 1,
+                    indent: 50,
+                    endIndent: 50,
+                  ),
+                  itemBuilder: (context, index) {
+                    final date = DateTime.parse(dates[index]);
+                    final icon = weatherIcon(codes[index]);
+                    return SizedBox(
+                      width: 100,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}', // 👈
+                            style: outlinedTextStyle.copyWith(fontSize: 16),
+                          ),
+                          Icon(
+                            icon,
+                            color: Colors.white,
+                            size: 30,
+                            shadows: const [
+                              Shadow(
+                                color: Colors.black54,
+                                blurRadius: 8,
+                                offset: Offset(2, 2),
+                              ),
+                            ],
+                          ),
+                          Text(
+                            'Max: ${maxTemps[index]}°C', // 👈
+                            style: outlinedTextStyle.copyWith(fontSize: 12, color: Colors.orange),
+                          ),
+                          Text(
+                            'Min: ${minTemps[index]}°C', // 👈
+                            style: outlinedTextStyle.copyWith(fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
           ),

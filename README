@@ -1,0 +1,5 @@
+# Launch flutter on chrome (have the hot reload but no background)
+flutter run -d chrome
+
+#Launch flutter on firefox (no hot reload but background)
+flutter run -d web-server
